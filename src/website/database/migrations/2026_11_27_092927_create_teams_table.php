@@ -15,9 +15,9 @@ return new class extends Migration
 
         Schema::create('teams', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('school_registration_id');
+            $table->unsignedBigInteger('school_registration_id');
             $table->foreign('school_registration_id')->references('id')->on('school_registrations');
-            $table->bigInteger('tournament_category_id');
+            $table->unsignedBigInteger('tournament_category_id');
             $table->foreign('tournament_category_id')->references('id')->on('tournament_categories');
             $table->string('name', 255);
             $table->tinyInteger('player_count')->comment('Validate to be between 8 and 12');

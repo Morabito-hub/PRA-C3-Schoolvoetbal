@@ -15,7 +15,7 @@ return new class extends Migration
 
         Schema::create('schools', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('user_id')->unique();
+            $table->unsignedBigInteger('user_id')->unique();
             $table->foreign('user_id')->references('id')->on('users');
             $table->string('name', 255);
             $table->timestamp('created_at')->nullable();

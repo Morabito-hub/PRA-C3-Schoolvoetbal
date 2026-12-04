@@ -15,9 +15,9 @@ return new class extends Migration
 
         Schema::create('school_registrations', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('school_id');
+            $table->unsignedBigInteger('school_id');
             $table->foreign('school_id')->references('id')->on('schools');
-            $table->bigInteger('tournament_id');
+            $table->unsignedBigInteger('tournament_id');
             $table->foreign('tournament_id')->references('id')->on('tournaments');
             $table->string('status', 30)->default('submitted');
             $table->dateTime('registered_at');
