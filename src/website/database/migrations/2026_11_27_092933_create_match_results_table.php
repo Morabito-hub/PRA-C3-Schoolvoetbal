@@ -15,13 +15,13 @@ return new class extends Migration
 
         Schema::create('match_results', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('match_id')->unique();
+            $table->unsignedBigInteger('match_id')->unique();
             $table->foreign('match_id')->references('id')->on('matches');
             $table->tinyInteger('home_score');
             $table->tinyInteger('away_score');
-            $table->bigInteger('no_show_team_id')->nullable();
+            $table->unsignedBigInteger('no_show_team_id')->nullable();
             $table->foreign('no_show_team_id')->references('id')->on('teams');
-            $table->bigInteger('recorded_by_user_id');
+            $table->unsignedBigInteger('recorded_by_user_id');
             $table->foreign('recorded_by_user_id')->references('id')->on('users');
             $table->dateTime('recorded_at');
             $table->timestamp('updated_at')->nullable();
