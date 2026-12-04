@@ -21,9 +21,26 @@
                 <a href="{{ url('/wedstrijdschema') }}" class="hover:text-school-light transition">Wedstrijdschema</a>
                 <a href="{{ url('/inschrijven') }}" class="hover:text-school-light transition">Inschrijven</a>
                 <a href="{{ url('/contact') }}" class="hover:text-school-light transition">Contact</a>
-                <a href="{{ url('/login') }}" class="bg-white text-school-charcoal px-3 py-1 rounded shadow-xs hover:bg-school-cream transition">
-                    Inloggen
-                </a>
+
+                @auth
+                    <a href="{{ route('dashboard') }}" class="hover:text-school-light transition">Dashboard</a>
+
+                    @if (Auth::user()->isAdmin())
+                        <a href="{{ route('admin.tournaments.index') }}" class="hover:text-school-light transition">Beheer</a>
+                    @endif
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+
+                        <button type="submit" class="bg-white text-school-charcoal px-3 py-1 rounded shadow-xs hover:bg-school-cream transition">
+                            Uitloggen
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="bg-white text-school-charcoal px-3 py-1 rounded shadow-xs hover:bg-school-cream transition">
+                        Inloggen
+                    </a>
+                @endauth
             </nav>
         </div>
     </header>
