@@ -15,7 +15,7 @@ return new class extends Migration
 
         Schema::create('pools', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('tournament_category_id');
+            $table->unsignedBigInteger('tournament_category_id');
             $table->foreign('tournament_category_id')->references('id')->on('tournament_categories');
             $table->string('name', 100);
             $table->dateTime('published_at')->nullable();

@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::disableForeignKeyConstraints();
 
         Schema::create('category_date_plans', function (Blueprint $table) {
-            $table->bigInteger('tournament_category_id');
+            $table->unsignedBigInteger('tournament_category_id');
             $table->foreign('tournament_category_id')->references('id')->on('tournament_categories');
-            $table->bigInteger('tournament_date_id');
+            $table->unsignedBigInteger('tournament_date_id');
             $table->foreign('tournament_date_id')->references('id')->on('tournament_dates');
             $table->boolean('is_confirmed')->default(0);
             $table->primary(['tournament_category_id', 'tournament_date_id']);

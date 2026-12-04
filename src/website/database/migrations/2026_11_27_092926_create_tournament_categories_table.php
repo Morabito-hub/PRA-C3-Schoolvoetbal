@@ -15,7 +15,7 @@ return new class extends Migration
 
         Schema::create('tournament_categories', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('tournament_id');
+            $table->unsignedBigInteger('tournament_id');
             $table->foreign('tournament_id')->references('id')->on('tournaments');
             $table->string('name', 100);
             $table->tinyInteger('players_per_side');

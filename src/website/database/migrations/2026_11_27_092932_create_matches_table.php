@@ -15,15 +15,15 @@ return new class extends Migration
 
         Schema::create('matches', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('tournament_category_id');
+            $table->unsignedBigInteger('tournament_category_id');
             $table->foreign('tournament_category_id')->references('id')->on('tournament_categories');
-            $table->bigInteger('pool_id')->nullable();
+            $table->unsignedBigInteger('pool_id')->nullable();
             $table->foreign('pool_id')->references('id')->on('pools');
-            $table->bigInteger('tournament_date_id')->nullable();
+            $table->unsignedBigInteger('tournament_date_id')->nullable();
             $table->foreign('tournament_date_id')->references('id')->on('tournament_dates');
-            $table->bigInteger('home_team_id');
+            $table->unsignedBigInteger('home_team_id');
             $table->foreign('home_team_id')->references('id')->on('teams');
-            $table->bigInteger('away_team_id');
+            $table->unsignedBigInteger('away_team_id');
             $table->foreign('away_team_id')->references('id')->on('teams');
             $table->dateTime('starts_at')->nullable();
             $table->string('field_name', 100)->nullable();

@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::disableForeignKeyConstraints();
 
         Schema::create('pool_teams', function (Blueprint $table) {
-            $table->bigInteger('pool_id');
+            $table->unsignedBigInteger('pool_id');
             $table->foreign('pool_id')->references('id')->on('pools');
-            $table->bigInteger('team_id')->unique();
+            $table->unsignedBigInteger('team_id')->unique();
             $table->foreign('team_id')->references('id')->on('teams');
             $table->primary(['pool_id', 'team_id']);
         });
