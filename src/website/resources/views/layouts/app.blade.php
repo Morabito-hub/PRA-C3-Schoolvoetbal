@@ -11,9 +11,7 @@
     
     <header class="bg-school-charcoal text-white shadow-sm">
         <div class="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-            <a href="{{ url('/') }}" class="text-xl font-bold text-white">
-                (Logo)
-            </a>
+            <img src="img/logo.webp" alt="Logo" class="h-10">
 
             
             <nav class="flex flex-wrap items-center gap-6 text-sm font-medium">
