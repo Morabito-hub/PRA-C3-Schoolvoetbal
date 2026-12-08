@@ -6,7 +6,10 @@ use App\Models\SchoolRegistration;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentCategory;
+use App\Models\TournamentDate;
+use App\Models\TournamentMatch;
 use App\Models\User;
+use App\Services\ScheduleGenerator;
 
 test('guests are redirected to the login page', function () {
     $tournament = Tournament::factory()->create();
@@ -250,4 +253,59 @@ test('non-admin users cannot generate or publish pools', function () {
     $this->actingAs($user)
         ->post(route('admin.pools.publish', $tournament))
         ->assertForbidden();
+});
+
+test('regenerating pools removes the existing schedule', function () {
+    $admin = User::factory()->admin()->create();
+    $tournament = Tournament::factory()->registrationClosed()->create();
+    $category = TournamentCategory::factory()->for($tournament)->create();
+    $registration = SchoolRegistration::factory()->for($tournament)->create();
+
+    Team::factory()
+        ->count(4)
+        ->for($registration, 'schoolRegistration')
+        ->for($category, 'tournamentCategory')
+        ->create();
+
+    $date = TournamentDate::factory()->for($tournament)->create();
+    $category->dates()->attach($date, ['is_confirmed' => true]);
+
+    $this->actingAs($admin)->post(route('admin.pools.store', $tournament));
+    app(ScheduleGenerator::class)->generateForTournament($tournament);
+
+    expect(TournamentMatch::count())->toBe(6);
+
+    $this->actingAs($admin)
+        ->post(route('admin.pools.store', $tournament))
+        ->assertSessionHas('status');
+
+    expect(TournamentMatch::count())->toBe(0)
+        ->and($category->pools()->count())->toBe(1);
+});
+
+test('pools cannot be regenerated after the schedule is published', function () {
+    $admin = User::factory()->admin()->create();
+    $tournament = Tournament::factory()->registrationClosed()->create();
+    $category = TournamentCategory::factory()->for($tournament)->create();
+    $registration = SchoolRegistration::factory()->for($tournament)->create();
+
+    Team::factory()
+        ->count(4)
+        ->for($registration, 'schoolRegistration')
+        ->for($category, 'tournamentCategory')
+        ->create();
+
+    $date = TournamentDate::factory()->for($tournament)->create();
+    $category->dates()->attach($date, ['is_confirmed' => true]);
+
+    $this->actingAs($admin)->post(route('admin.pools.store', $tournament));
+    app(ScheduleGenerator::class)->generateForTournament($tournament);
+    $this->actingAs($admin)->post(route('admin.schedule.publish', $tournament));
+
+    $this->actingAs($admin)
+        ->post(route('admin.pools.store', $tournament))
+        ->assertSessionHas('error');
+
+    expect($category->pools()->count())->toBe(1)
+        ->and(TournamentMatch::count())->toBe(6);
 });

@@ -22,10 +22,17 @@
                                 </p>
                             </div>
 
-                            <a href="{{ route('admin.pools.index', $tournament) }}"
-                               class="bg-school-green hover:brightness-95 text-white font-semibold px-4 py-2 rounded transition">
-                                Poules beheren
-                            </a>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="{{ route('admin.pools.index', $tournament) }}"
+                                   class="bg-school-green hover:brightness-95 text-white font-semibold px-4 py-2 rounded transition">
+                                    Poules beheren
+                                </a>
+
+                                <a href="{{ route('admin.schedule.index', $tournament) }}"
+                                   class="bg-school-charcoal hover:brightness-110 text-white font-semibold px-4 py-2 rounded transition">
+                                    Wedstrijdschema
+                                </a>
+                            </div>
                         </li>
                     @endforeach
                 </ul>

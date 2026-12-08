@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['tournament_category_id', 'name', 'published_at'])]
 class Pool extends Model
@@ -29,6 +30,14 @@ class Pool extends Model
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class, 'pool_teams');
+    }
+
+    /**
+     * The matches played in the pool.
+     */
+    public function matches(): HasMany
+    {
+        return $this->hasMany(TournamentMatch::class);
     }
 
     /**

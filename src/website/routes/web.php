@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\PoolController;
+use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\TournamentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,10 @@ Route::middleware(['auth', 'admin'])->prefix('beheer')->name('admin.')->group(fu
     Route::get('/toernooien/{tournament}/poules', [PoolController::class, 'index'])->name('pools.index');
     Route::post('/toernooien/{tournament}/poules', [PoolController::class, 'store'])->name('pools.store');
     Route::post('/toernooien/{tournament}/poules/publiceren', [PoolController::class, 'publish'])->name('pools.publish');
+
+    Route::get('/toernooien/{tournament}/schema', [ScheduleController::class, 'index'])->name('schedule.index');
+    Route::post('/toernooien/{tournament}/schema', [ScheduleController::class, 'store'])->name('schedule.store');
+    Route::post('/toernooien/{tournament}/schema/publiceren', [ScheduleController::class, 'publish'])->name('schedule.publish');
 });
 
 require __DIR__.'/auth.php';

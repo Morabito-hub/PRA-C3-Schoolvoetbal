@@ -6,6 +6,7 @@ use App\Models\Pool;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentCategory;
+use App\Models\TournamentMatch;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,15 @@ class PoolGenerator
             throw new DomainException('De poule-indeling van een gepubliceerde categorie kan niet opnieuw worden gemaakt.');
         }
 
+        $hasPublishedMatches = TournamentMatch::query()
+            ->whereIn('tournament_category_id', $categories->pluck('id'))
+            ->whereNotNull('published_at')
+            ->exists();
+
+        if ($hasPublishedMatches) {
+            throw new DomainException('De poule-indeling kan niet opnieuw worden gemaakt nadat het wedstrijdschema is gepubliceerd.');
+        }
+
         return DB::transaction(function () use ($categories): int {
             $createdPools = 0;
 
@@ -57,6 +67,10 @@ class PoolGenerator
     {
         if ($category->pools()->whereNotNull('published_at')->exists()) {
             throw new DomainException('De poule-indeling van een gepubliceerde categorie kan niet opnieuw worden gemaakt.');
+        }
+
+        if ($category->matches()->whereNotNull('published_at')->exists()) {
+            throw new DomainException('De poule-indeling kan niet opnieuw worden gemaakt nadat het wedstrijdschema is gepubliceerd.');
         }
 
         $teams = $category->teams()
@@ -95,10 +109,15 @@ class PoolGenerator
     }
 
     /**
-     * Remove the existing pools and their team assignments.
+     * Remove the existing pools, their matches, and their team assignments.
      */
     private function removeExistingPools(TournamentCategory $category): void
     {
+        $category->matches()->get()->each(function (TournamentMatch $match): void {
+            $match->result()->delete();
+            $match->delete();
+        });
+
         $category->pools()->with('teams')->get()->each(function (Pool $pool): void {
             $pool->teams()->detach();
             $pool->delete();
