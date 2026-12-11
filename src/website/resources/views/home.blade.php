@@ -47,70 +47,91 @@
 
 
 
-    <div class=" bg-school-cream max-w-5xl mx-auto px-6 py-10 space-y-6">
+    <div class="bg-school-cream min-h-screen py-12">
+    <div class="max-w-5xl mx-auto px-6 space-y-8">
 
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-            <div class="bg-school-light rounded-2xl p-6">
-                <div class="text-school-charcoal mb-2">📅</div>
-                <h2 class="text-lg font-bold text-white mb-1">Toernooidata</h2>
-                <h1 class="text-lg font-bold text-black">Datum volgt</h1>
-                <p class="text-sm text-school-charcoal">
-                    Bekijk de verschillende speeldagen.
-                </p>
+            
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-start space-x-4 hover:shadow-md transition duration-200">
+                <div class="w-12 h-12 rounded-xl bg-[#237A37]/10 text-[#237A37] flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#237A37]">Toernooidata</span>
+                    <h2 class="text-xl font-bold text-gray-900 mt-0.5">Datum volgt</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Bekijk binnenkort de verschillende speeldagen.
+                    </p>
+                </div>
             </div>
 
 
-            <div class="bg-school-light rounded-2xl p-6">
-                <div class="text-school-charcoal mb-2">📍</div>
-                <h2 class="text-lg font-bold text-white mb-1">Locatie</h2>
-                <h1 class="text-lg font-bold text-black">M.O.C.</h1>
-                <p class="text-sm text-school-charcoal">
-                    Bergen op Zoom vled 1 t/m 4
-                </p>
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-start space-x-4 hover:shadow-md transition duration-200">
+                <div class="w-12 h-12 rounded-xl bg-[#237A37]/10 text-[#237A37] flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#237A37]">Locatie</span>
+                    <h2 class="text-xl font-bold text-gray-900 mt-0.5">M.O.C.</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Bergen op Zoom, veld 1 t/m 4
+                    </p>
+                </div>
             </div>
         </div>
 
-
-        <section class="bg-school-light rounded-2xl p-6">
-            <h2 class="text-lg font-bold text-school-charcoal mb-2">Over het toernooi</h2>
-            <p class="text-sm text-school-charcoal leading-relaxed">
-                Korte introductie over het schoolvoetbaltoernooi, de deelnemende scholen en het doel van het evenement.
-            </p>
+        <section class="bg-[#237A37] text-white rounded-2xl p-8 shadow-sm relative overflow-hidden">
+            <div class="relative z-10 max-w-3xl">
+                <h2 class="text-xl font-bold mb-2">Over het toernooi</h2>
+                <p class="text-sm text-green-50 leading-relaxed">
+                    Korte introductie over het schoolvoetbaltoernooi, de deelnemende scholen en het doel van het evenement.
+                </p>
+            </div>
+            <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full pointer-events-none"></div>
         </section>
 
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-gray-900">Leeftijdsgroepen</h2>
+            </div>
 
-        <section class=" rounded-2xl p-6">
-            <h2 class="text-lg font-bold text-school-charcoa mb-6">Leeftijdsgroepen</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                @foreach (['Groep 3-4', 'Groep 5-6', 'Groep 7-8', '1e klas'] as $groep)
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center text-center hover:border-[#237A37] hover:-translate-y-0.5 transition duration-200">
+                        <div class="w-10 h-10 rounded-full bg-school-cream text-[#237A37] flex items-center justify-center mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-bold text-gray-900">{{ $groep }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </section>
 
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-center">
-                <div class="flex flex-col items-center">
-                    <span class="text-xl mb-1">👥</span>
-                    <span class="text-sm font-medium text-school-charcoal">Groep 3-4</span>
+        <section class="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-[#237A37] border-t border-r border-b border-gray-100">
+            <div class="flex items-start space-x-3">
+                <div class="text-[#237A37] mt-0.5 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                    </svg>
                 </div>
-                <div class="flex flex-col items-center">
-                    <span class="text-xl mb-1">👥</span>
-                    <span class="text-sm font-medium text-school-charcoal">Groep 5-6</span>
-                </div>
-                <div class="flex flex-col items-center">
-                    <span class="text-xl mb-1">👥</span>
-                    <span class="text-sm font-medium text-school-charcoal">Groep 7-8</span>
-                </div>
-                <div class="flex flex-col items-center">
-                    <span class="text-xl mb-1">👥</span>
-                    <span class="text-sm font-medium text-school-charcoal">1e klas</span>
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900">Nieuws en mededelingen</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Belangrijke informatie voor deelnemers en bezoekers.
+                    </p>
                 </div>
             </div>
         </section>
 
-
-        <section class="bg-school-light rounded-2xl p-6">
-            <h2 class="text-lg font-bold text-school-charcoal mb-2">Nieuws en mededelingen</h2>
-            <p class="text-sm text-school-charcoal">
-                Belangrijke informatie voor deelnemers en bezoekers.
-            </p>
-        </section>
-
     </div>
+</div>
+
 @endsection
