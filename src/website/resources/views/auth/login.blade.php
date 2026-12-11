@@ -121,6 +121,16 @@
                             </div>
                         @endif
 
+                        <div class="tetx-end">
+                            <p class="text-sm text-gray-500">
+                                Nog geen account? 
+                                <a href="{{ route('register') }}"
+                                   class="text-[#2E7D32] hover:text-[#256628] hover:underline transition">
+                                    Registreer hier
+                                </a>
+                            </p>
+                        </div>
+
                     </div>
                 </form>
             </div>
