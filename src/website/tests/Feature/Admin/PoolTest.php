@@ -161,6 +161,79 @@ test('teams from the same school are spread across pools', function () {
     }
 });
 
+test('teams from the same school are separated into different pools', function () {
+    $admin = User::factory()->admin()->create();
+    $tournament = Tournament::factory()->registrationClosed()->create();
+    $category = TournamentCategory::factory()->for($tournament)->create();
+
+    $schools = School::factory()->count(2)->create();
+
+    foreach ($schools as $school) {
+        $registration = SchoolRegistration::factory()
+            ->for($school)
+            ->for($tournament)
+            ->create();
+
+        Team::factory()
+            ->count(2)
+            ->for($registration, 'schoolRegistration')
+            ->for($category, 'tournamentCategory')
+            ->create();
+    }
+
+    $this->actingAs($admin)
+        ->post(route('admin.pools.store', $tournament))
+        ->assertSessionHas('status');
+
+    $pools = $category->pools()->with('teams.schoolRegistration')->get();
+
+    expect($pools)->toHaveCount(2);
+
+    foreach ($pools as $pool) {
+        $schoolIds = $pool->teams->pluck('schoolRegistration.school_id');
+
+        expect($schoolIds->unique())->toHaveCount($schoolIds->count());
+    }
+});
+
+test('the generated schedule does not pair teams from the same school', function () {
+    $admin = User::factory()->admin()->create();
+    $tournament = Tournament::factory()->registrationClosed()->create();
+    $category = TournamentCategory::factory()->for($tournament)->create();
+
+    $date = TournamentDate::factory()->for($tournament)->create();
+    $category->dates()->attach($date, ['is_confirmed' => true]);
+
+    $schools = School::factory()->count(2)->create();
+
+    foreach ($schools as $school) {
+        $registration = SchoolRegistration::factory()
+            ->for($school)
+            ->for($tournament)
+            ->create();
+
+        Team::factory()
+            ->count(2)
+            ->for($registration, 'schoolRegistration')
+            ->for($category, 'tournamentCategory')
+            ->create();
+    }
+
+    $this->actingAs($admin)->post(route('admin.pools.store', $tournament));
+    app(ScheduleGenerator::class)->generateForTournament($tournament);
+
+    $matches = $category->matches()
+        ->with(['homeTeam.schoolRegistration', 'awayTeam.schoolRegistration'])
+        ->get();
+
+    expect($matches)->not->toBeEmpty();
+
+    foreach ($matches as $match) {
+        expect($match->homeTeam->schoolRegistration->school_id)
+            ->not->toBe($match->awayTeam->schoolRegistration->school_id);
+    }
+});
+
 test('admins can view unpublished pools before publishing them', function () {
     $admin = User::factory()->admin()->create();
     $tournament = Tournament::factory()->registrationClosed()->create();

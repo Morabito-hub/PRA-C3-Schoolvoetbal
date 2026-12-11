@@ -82,10 +82,20 @@ class PoolGenerator
             return 0;
         }
 
-        return DB::transaction(function () use ($category, $teams): int {
+        $teamsBySchool = $teams->groupBy(
+            fn (Team $team): int => $team->schoolRegistration->school_id
+        );
+
+        $poolCount = $this->poolCountFor(
+            $teams->count(),
+            $teamsBySchool->max(fn (Collection $schoolTeams): int => $schoolTeams->count()),
+            $teamsBySchool->count(),
+        );
+
+        return DB::transaction(function () use ($category, $teams, $poolCount): int {
             $this->removeExistingPools($category);
 
-            $pools = collect(range(0, $this->poolCountFor($teams->count()) - 1))
+            $pools = collect(range(0, $poolCount - 1))
                 ->map(fn (int $index): Pool => $category->pools()->create([
                     'name' => $this->poolName($index),
                 ]));
@@ -98,14 +108,26 @@ class PoolGenerator
 
     /**
      * Determine how many pools a number of teams should be divided into.
+     *
+     * The number of pools is based on the number of teams, but is raised when
+     * needed so teams from the same school can be spread across different pools.
+     * At least two teams are kept per pool so that matches can be played.
      */
-    public function poolCountFor(int $teamCount): int
+    public function poolCountFor(int $teamCount, int $maxTeamsPerSchool = 1, int $schoolCount = 1): int
     {
         if ($teamCount < 1) {
             return 0;
         }
 
-        return max(1, (int) ceil($teamCount / self::MAX_TEAMS_PER_POOL));
+        $bySize = max(1, (int) ceil($teamCount / self::MAX_TEAMS_PER_POOL));
+
+        if ($schoolCount < 2) {
+            return $bySize;
+        }
+
+        $bySchool = min($maxTeamsPerSchool, intdiv($teamCount, 2));
+
+        return max($bySize, $bySchool);
     }
 
     /**
