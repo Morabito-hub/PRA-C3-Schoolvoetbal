@@ -9,7 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['school_registration_id', 'tournament_category_id', 'name', 'player_count'])]
+#[Fillable([
+    'school_registration_id',
+    'tournament_category_id',
+    'tournament_time_slot_id',
+    'name',
+    'player_count',
+])]
 class Team extends Model
 {
     /** @use HasFactory<TeamFactory> */
@@ -29,6 +35,14 @@ class Team extends Model
     public function tournamentCategory(): BelongsTo
     {
         return $this->belongsTo(TournamentCategory::class);
+    }
+
+    /**
+     * The selected time slot for this team.
+     */
+    public function tournamentTimeSlot(): BelongsTo
+    {
+        return $this->belongsTo(TournamentTimeSlot::class);
     }
 
     /**

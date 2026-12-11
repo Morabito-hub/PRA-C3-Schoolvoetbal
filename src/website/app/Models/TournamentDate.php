@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['tournament_id', 'date'])]
 class TournamentDate extends Model
@@ -18,9 +19,15 @@ class TournamentDate extends Model
     }
 
     /**
+     * The available time slots for this date.
+     */
+    public function timeSlots(): HasMany
+    {
+        return $this->hasMany(TournamentTimeSlot::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
      */
     protected function casts(): array
     {
