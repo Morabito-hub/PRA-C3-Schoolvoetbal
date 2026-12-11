@@ -89,8 +89,10 @@
                                 </div>
 
                                 <p class="text-sm text-school-charcoal">
-                                    {{ $pool->teams->pluck('name')->join(', ') }}
+                                    {{ $pool->teams->map(fn ($team) => $team->name.' ('.$team->schoolRegistration->school->name.')')->join(', ') }}
                                 </p>
+
+                                <x-standings-table :standings="$standings[$pool->id] ?? collect()" />
 
                                 @if ($pool->matches->isNotEmpty())
                                     <div class="grid grid-cols-1 gap-4">

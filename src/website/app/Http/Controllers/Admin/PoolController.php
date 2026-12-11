@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Pool;
 use App\Models\Tournament;
 use App\Services\PoolGenerator;
+use App\Services\StandingsCalculator;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ class PoolController extends Controller
     /**
      * Show the pool division of the tournament.
      */
-    public function index(Tournament $tournament): View
+    public function index(Tournament $tournament, StandingsCalculator $standingsCalculator): View
     {
         $categories = $tournament->categories()
             ->withCount('teams')
@@ -41,11 +42,20 @@ class PoolController extends Controller
             }
         }
 
+        $standings = [];
+
+        foreach ($categories as $category) {
+            foreach ($category->pools as $pool) {
+                $standings[$pool->id] = $standingsCalculator->forPool($pool);
+            }
+        }
+
         return view('admin.pools.index', [
             'tournament' => $tournament,
             'categories' => $categories,
             'registrationClosed' => $tournament->isRegistrationClosed(),
             'confirmedDates' => $confirmedDates,
+            'standings' => $standings,
         ]);
     }
 

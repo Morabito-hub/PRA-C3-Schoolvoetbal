@@ -22,6 +22,15 @@ class MatchResult extends Model
     use HasFactory;
 
     /**
+     * The name of the "created at" column.
+     *
+     * The results table only tracks when a result was last updated.
+     *
+     * @var string|null
+     */
+    public const CREATED_AT = null;
+
+    /**
      * The match the result belongs to.
      */
     public function match(): BelongsTo

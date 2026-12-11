@@ -50,6 +50,11 @@
                             Publiceren
                         </button>
                     </form>
+
+                    <a href="{{ route('admin.results.index', $tournament) }}"
+                       class="bg-school-light hover:brightness-95 text-school-charcoal font-semibold px-4 py-2 rounded transition">
+                        Uitslagen
+                    </a>
                 </div>
             </div>
 
