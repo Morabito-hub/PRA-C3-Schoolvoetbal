@@ -38,7 +38,7 @@
                         <button type="submit"
                                 @disabled(! $registrationClosed)
                                 class="bg-school-green hover:brightness-95 text-white font-semibold px-4 py-2 rounded transition disabled:opacity-50 disabled:cursor-not-allowed">
-                            Poules genereren
+                            Poule-indeling maken
                         </button>
                     </form>
 
@@ -50,6 +50,11 @@
                             Publiceren
                         </button>
                     </form>
+
+                    <a href="{{ route('admin.schedule.index', $tournament) }}"
+                       class="bg-school-light hover:brightness-95 text-school-charcoal font-semibold px-4 py-2 rounded transition">
+                        Wedstrijdschema
+                    </a>
                 </div>
             </div>
 
@@ -70,10 +75,10 @@
                 @if ($category->pools->isEmpty())
                     <p class="text-sm text-school-charcoal">Nog geen poule-indeling voor deze categorie.</p>
                 @else
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         @foreach ($category->pools as $pool)
-                            <div class="border border-school-cream rounded-xl p-4">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="border border-school-cream rounded-xl p-4 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
                                     <h3 class="font-semibold text-school-charcoal">{{ $pool->name }}</h3>
 
                                     @if ($pool->isPublished())
@@ -83,16 +88,24 @@
                                     @endif
                                 </div>
 
-                                <ul class="space-y-1 text-sm text-school-charcoal">
-                                    @foreach ($pool->teams as $team)
-                                        <li>
-                                            {{ $team->name }}
-                                            <span class="text-school-charcoal/70">
-                                                – {{ $team->schoolRegistration->school->name }}
-                                            </span>
-                                        </li>
-                                    @endforeach
-                                </ul>
+                                <p class="text-sm text-school-charcoal">
+                                    {{ $pool->teams->pluck('name')->join(', ') }}
+                                </p>
+
+                                @if ($pool->matches->isNotEmpty())
+                                    <div class="grid grid-cols-1 gap-4">
+                                        @foreach ($pool->matches as $match)
+                                            <x-match-card
+                                                :match="$match"
+                                                :provisional="! ($confirmedDates[$category->id][$match->tournament_date_id] ?? false)"
+                                            />
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-sm text-school-charcoal/70">
+                                        Nog geen wedstrijden gegenereerd voor deze poule.
+                                    </p>
+                                @endif
                             </div>
                         @endforeach
                     </div>

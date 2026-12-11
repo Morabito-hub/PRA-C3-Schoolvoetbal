@@ -21,16 +21,31 @@ class PoolController extends Controller
         $categories = $tournament->categories()
             ->withCount('teams')
             ->with([
+                'dates',
                 'pools' => fn ($query) => $query->orderBy('name'),
                 'pools.teams.schoolRegistration.school',
+                'pools.matches' => fn ($query) => $query->orderBy('starts_at'),
+                'pools.matches.homeTeam.schoolRegistration.school',
+                'pools.matches.awayTeam.schoolRegistration.school',
+                'pools.matches.result',
+                'pools.matches.tournamentCategory',
             ])
             ->orderBy('name')
             ->get();
+
+        $confirmedDates = [];
+
+        foreach ($categories as $category) {
+            foreach ($category->dates as $date) {
+                $confirmedDates[$category->id][$date->id] = (bool) $date->pivot->is_confirmed;
+            }
+        }
 
         return view('admin.pools.index', [
             'tournament' => $tournament,
             'categories' => $categories,
             'registrationClosed' => $tournament->isRegistrationClosed(),
+            'confirmedDates' => $confirmedDates,
         ]);
     }
 
@@ -43,6 +58,8 @@ class PoolController extends Controller
             return back()->with('error', 'De poule-indeling kan pas worden gemaakt nadat de inschrijving is gesloten.');
         }
 
+        $hadSchedule = $tournament->matches()->exists();
+
         try {
             $createdPools = $generator->generateForTournament($tournament);
         } catch (DomainException $exception) {
@@ -53,7 +70,11 @@ class PoolController extends Controller
             return back()->with('error', 'Er zijn nog geen teams ingeschreven om in te delen.');
         }
 
-        return back()->with('status', 'De poule-indeling is gemaakt.');
+        $message = $hadSchedule
+            ? 'De poule-indeling is gemaakt. Het bestaande wedstrijdschema is verwijderd; genereer het opnieuw via de wedstrijdschema-pagina.'
+            : 'De poule-indeling is gemaakt.';
+
+        return back()->with('status', $message);
     }
 
     /**
