@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\Admin\MatchResultController;
@@ -5,6 +6,7 @@ use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\TournamentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\SchoolRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -19,6 +21,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Admin: inschrijvingen beheren
+    Route::get('/admin/inschrijvingen', [SchoolRegistrationController::class, 'index'])
+        ->name('admin.school-registrations.index');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('beheer')->name('admin.')->group(function () {
