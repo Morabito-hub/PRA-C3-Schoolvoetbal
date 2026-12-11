@@ -14,6 +14,7 @@ class TournamentController extends Controller
     public function index(): View
     {
         $tournaments = Tournament::query()
+            ->with(['dates.timeSlots', 'categories'])
             ->withCount('categories')
             ->orderByDesc('tournament_year')
             ->orderBy('name')

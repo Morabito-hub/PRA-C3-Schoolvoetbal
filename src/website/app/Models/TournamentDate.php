@@ -43,6 +43,14 @@ class TournamentDate extends Model
     }
 
     /**
+     * The available time slots for this date.
+     */
+    public function timeSlots(): HasMany
+    {
+        return $this->hasMany(TournamentTimeSlot::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
