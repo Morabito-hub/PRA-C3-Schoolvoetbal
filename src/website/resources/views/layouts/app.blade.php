@@ -45,7 +45,17 @@
 
     
     <main class=" bg-school-cream flex-grow">
-        @yield('content')
+        @hasSection('content')
+            @yield('content')
+        @else
+            @isset($header)
+                <div class="max-w-5xl mx-auto px-6 pt-6">
+                    {{ $header }}
+                </div>
+            @endisset
+
+            {{ $slot ?? '' }}
+        @endif
     </main>
 
     

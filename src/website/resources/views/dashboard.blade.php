@@ -1,8 +1,11 @@
-
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Inschrijvingen beheren
+            @if (auth()->user()->isAdmin())
+                Inschrijvingen beheren
+            @else
+                {{ __('Dashboard') }}
+            @endif
         </h2>
     </x-slot>
 
@@ -12,9 +15,10 @@
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900 dark:text-gray-100">
 
-                    <h3 class="text-lg font-semibold mb-6">
-                        Overzicht schoolinschrijvingen
-                    </h3>
+                    @if (auth()->user()->isAdmin())
+                        <h3 class="text-lg font-semibold mb-6">
+                            Overzicht schoolinschrijvingen
+                        </h3>
 
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -66,9 +70,12 @@
                         </table>
                     </div>
 
-                    <div class="mt-6">
-                        {{ $registrations->links() }}
-                    </div>
+                        <div class="mt-6">
+                            {{ $registrations->links() }}
+                        </div>
+                    @else
+                        {{ __("You're logged in!") }}
+                    @endif
 
                 </div>
             </div>

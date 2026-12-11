@@ -1,12 +1,12 @@
-
 <?php
 
 use App\Http\Controllers\Admin\MatchResultController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\Admin\SchoolRegistrationController;
 use App\Http\Controllers\Admin\TournamentController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Admin\SchoolRegistrationController;
+use App\Models\SchoolRegistration;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -14,7 +14,13 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $registrations = auth()->user()?->isAdmin()
+        ? SchoolRegistration::with(['school', 'tournament'])
+            ->latest('registered_at')
+            ->paginate(10)
+        : null;
+
+    return view('dashboard', compact('registrations'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
