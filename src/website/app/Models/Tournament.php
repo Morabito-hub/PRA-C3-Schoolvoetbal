@@ -65,6 +65,15 @@ class Tournament extends Model
     }
 
     /**
+     * Determine whether results and standings are still visible to visitors.
+     */
+    public function resultsAreVisible(): bool
+    {
+        return $this->results_visible_until === null
+            || $this->results_visible_until->gte(today());
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
