@@ -1,4 +1,7 @@
-@props(['standings'])
+@props([
+    'standings',
+    'final' => false,
+])
 
 @if ($standings->isNotEmpty())
     <div class="overflow-x-auto">
@@ -20,7 +23,16 @@
             <tbody>
                 @foreach ($standings as $position => $row)
                     <tr class="border-t border-school-cream">
-                        <td class="py-1 pr-2">{{ $position + 1 }}</td>
+                        <td class="py-1 pr-2">
+                            @if ($final && $position < 3)
+                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold {{ ['bg-yellow-100 text-yellow-800', 'bg-gray-200 text-gray-800', 'bg-amber-100 text-amber-800'][$position] }}"
+                                      title="{{ $position + 1 }}e plaats">
+                                    {{ $position + 1 }}e
+                                </span>
+                            @else
+                                {{ $position + 1 }}
+                            @endif
+                        </td>
                         <td class="py-1 pr-2">
                             <span class="font-semibold">{{ $row['team']->name }}</span>
                             <span class="block text-xs text-school-charcoal/60">{{ $row['team']->schoolRegistration->school->name }}</span>

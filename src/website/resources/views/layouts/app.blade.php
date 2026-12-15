@@ -21,6 +21,8 @@
 
                 <a href="{{ url('/wedstrijdschema') }}" class="hover:text-school-light transition">Wedstrijdschema</a>
 
+                <a href="{{ route('standings.index') }}" class="hover:text-school-light transition">Standen</a>
+
                 <a href="{{ url('/inschrijven') }}" class="hover:text-school-light transition">Inschrijven</a>
 
                 <a href="{{ url('/contact') }}" class="hover:text-school-light transition">Contact</a>

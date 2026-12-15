@@ -4,6 +4,18 @@
 
 @section('content')
     <div class="max-w-5xl mx-auto px-6 py-10 space-y-6">
+        @if (session('status'))
+            <div class="bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="bg-white rounded-2xl p-6 shadow-sm">
             <h1 class="text-2xl font-bold text-school-charcoal mb-4">Toernooien</h1>
 
@@ -61,6 +73,41 @@
                                         <p>Er zijn nog geen categorieën toegevoegd.</p>
                                     @endforelse
                                 </div>
+                            </div>
+
+                            <div class="border-t border-school-cream pt-3">
+                                <form method="POST"
+                                      action="{{ route('admin.tournaments.results-visibility', $tournament) }}"
+                                      class="flex flex-wrap items-end gap-3">
+                                    @csrf
+
+                                    <div>
+                                        <label for="results_visible_until_{{ $tournament->id }}"
+                                               class="block text-xs font-semibold text-school-charcoal">
+                                            Uitslagen en standen zichtbaar tot
+                                        </label>
+                                        <input type="date"
+                                               id="results_visible_until_{{ $tournament->id }}"
+                                               name="results_visible_until"
+                                               value="{{ $tournament->results_visible_until?->format('Y-m-d') }}"
+                                               class="rounded border border-school-cream px-2 py-1 text-sm">
+                                    </div>
+
+                                    <button type="submit"
+                                            class="bg-school-green hover:brightness-95 text-white font-semibold px-3 py-1 rounded transition">
+                                        Opslaan
+                                    </button>
+
+                                    <p class="text-xs text-school-charcoal/70">
+                                        @if ($tournament->results_visible_until === null)
+                                            Geen einddatum ingesteld (blijft zichtbaar).
+                                        @elseif ($tournament->resultsAreVisible())
+                                            Zichtbaar tot en met {{ $tournament->results_visible_until->format('d-m-Y') }}.
+                                        @else
+                                            Niet meer zichtbaar sinds {{ $tournament->results_visible_until->format('d-m-Y') }}.
+                                        @endif
+                                    </p>
+                                </form>
                             </div>
                         </li>
                     @endforeach

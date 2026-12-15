@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SchoolRegistrationController;
 use App\Http\Controllers\Admin\TournamentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SchoolRegistrationFormController;
+use App\Http\Controllers\StandingsController;
 use App\Http\Controllers\TournamentTimeSlotController;
 use App\Models\SchoolRegistration;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,10 @@ Route::get('/', function () {
 // Inschrijfformulier (publiek toegankelijk)
 Route::get('/inschrijven', [SchoolRegistrationFormController::class, 'create'])
     ->name('inschrijven');
+
+// Standen en eindrangschikking (publiek toegankelijk)
+Route::get('/standen', [StandingsController::class, 'index'])->name('standings.index');
+Route::get('/toernooien/{tournament}/standen', [StandingsController::class, 'show'])->name('standings.show');
 
 // Dashboard
 Route::get('/dashboard', function () {
@@ -45,6 +50,8 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('beheer')->name('admin.')->group(function () {
     Route::get('/', [TournamentController::class, 'index'])->name('tournaments.index');
+    Route::post('/toernooien/{tournament}/zichtbaarheid', [TournamentController::class, 'updateResultsVisibility'])
+        ->name('tournaments.results-visibility');
 
     // Tijdsloten beheren
     Route::post('/tijdsloten', [TournamentTimeSlotController::class, 'store'])
