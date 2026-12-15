@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tournament;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TournamentController extends Controller
@@ -23,5 +25,21 @@ class TournamentController extends Controller
         return view('admin.tournaments.index', [
             'tournaments' => $tournaments,
         ]);
+    }
+
+    /**
+     * Update how long results and standings remain visible to visitors.
+     */
+    public function updateResultsVisibility(Request $request, Tournament $tournament): RedirectResponse
+    {
+        $validated = $request->validate([
+            'results_visible_until' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        $tournament->update([
+            'results_visible_until' => $validated['results_visible_until'] ?? null,
+        ]);
+
+        return back()->with('status', 'De zichtbaarheid van de uitslagen en standen is bijgewerkt.');
     }
 }
