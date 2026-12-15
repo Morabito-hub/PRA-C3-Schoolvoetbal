@@ -9,6 +9,7 @@ use App\Models\TournamentMatch;
 use App\Services\StandingsCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MatchResultController extends Controller
@@ -51,13 +52,7 @@ class MatchResultController extends Controller
      */
     public function store(Request $request, Tournament $tournament, TournamentMatch $match): RedirectResponse
     {
-        $belongsToTournament = $tournament->categories()
-            ->whereKey($match->tournament_category_id)
-            ->exists();
-
-        if (! $belongsToTournament) {
-            abort(404);
-        }
+        $this->ensureMatchBelongsToTournament($tournament, $match);
 
         $validated = $request->validate([
             'home_score' => ['required', 'integer', 'min:0', 'max:255'],
@@ -69,11 +64,53 @@ class MatchResultController extends Controller
             [
                 'home_score' => $validated['home_score'],
                 'away_score' => $validated['away_score'],
+                'no_show_team_id' => null,
                 'recorded_by_user_id' => $request->user()->id,
                 'recorded_at' => now(),
             ],
         );
 
         return back()->with('status', 'De uitslag is opgeslagen.');
+    }
+
+    /**
+     * Register a no-show and award the opponent a 3-0 win.
+     */
+    public function storeNoShow(Request $request, Tournament $tournament, TournamentMatch $match): RedirectResponse
+    {
+        $this->ensureMatchBelongsToTournament($tournament, $match);
+
+        $validated = $request->validate([
+            'no_show_team_id' => ['required', 'integer', Rule::in([$match->home_team_id, $match->away_team_id])],
+        ]);
+
+        $noShowTeamId = (int) $validated['no_show_team_id'];
+
+        MatchResult::updateOrCreate(
+            ['match_id' => $match->id],
+            [
+                'home_score' => $noShowTeamId === $match->home_team_id ? 0 : 3,
+                'away_score' => $noShowTeamId === $match->away_team_id ? 0 : 3,
+                'no_show_team_id' => $noShowTeamId,
+                'recorded_by_user_id' => $request->user()->id,
+                'recorded_at' => now(),
+            ],
+        );
+
+        return back()->with('status', 'De no-show is geregistreerd. De tegenpartij krijgt een 3–0 overwinning.');
+    }
+
+    /**
+     * Ensure the match belongs to the given tournament.
+     */
+    private function ensureMatchBelongsToTournament(Tournament $tournament, TournamentMatch $match): void
+    {
+        $belongsToTournament = $tournament->categories()
+            ->whereKey($match->tournament_category_id)
+            ->exists();
+
+        if (! $belongsToTournament) {
+            abort(404);
+        }
     }
 }

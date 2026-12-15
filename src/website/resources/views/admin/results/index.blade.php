@@ -78,6 +78,34 @@
                                                             Opslaan
                                                         </button>
                                                     </form>
+
+                                                    <form method="POST"
+                                                          action="{{ route('admin.results.no-show', [$tournament, $match]) }}"
+                                                          class="flex items-center gap-1 mt-2">
+                                                        @csrf
+
+                                                        <select name="no_show_team_id" required
+                                                                aria-label="Niet-opgekomen team"
+                                                                class="rounded border border-school-cream px-2 py-1 text-xs">
+                                                            <option value="{{ $match->homeTeam->id }}">
+                                                                {{ $match->homeTeam->name }} ({{ $match->homeTeam->schoolRegistration->school->name }})
+                                                            </option>
+                                                            <option value="{{ $match->awayTeam->id }}">
+                                                                {{ $match->awayTeam->name }} ({{ $match->awayTeam->schoolRegistration->school->name }})
+                                                            </option>
+                                                        </select>
+
+                                                        <button type="submit"
+                                                                class="bg-school-charcoal hover:brightness-110 text-white text-xs font-semibold px-2 py-1 rounded transition">
+                                                            No-show
+                                                        </button>
+                                                    </form>
+
+                                                    @if ($match->result?->isNoShow())
+                                                        <p class="text-xs font-semibold text-amber-600 mt-1">
+                                                            No-show: {{ $match->result->noShowTeam?->name }}
+                                                        </p>
+                                                    @endif
                                                 </td>
                                                 <td class="py-2 pr-2">
                                                     <span class="font-semibold">{{ $match->awayTeam->name }}</span>

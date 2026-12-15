@@ -273,3 +273,168 @@ test('teams with the same name are distinguished by their school', function () {
         ->assertSee('School A')
         ->assertSee('School B');
 });
+
+test('guests are redirected to the login page when registering a no-show', function () {
+    [$tournament, , , $match, $home] = makeResultTournament();
+
+    $this->post(route('admin.results.no-show', [$tournament, $match]), [
+        'no_show_team_id' => $home->id,
+    ])->assertRedirect(route('login'));
+});
+
+test('non-admin users cannot register a no-show', function () {
+    $user = User::factory()->create();
+    [$tournament, , , $match, $home] = makeResultTournament();
+
+    $this->actingAs($user)
+        ->post(route('admin.results.no-show', [$tournament, $match]), [
+            'no_show_team_id' => $home->id,
+        ])
+        ->assertForbidden();
+
+    expect(MatchResult::count())->toBe(0);
+});
+
+test('admins can register a no-show for the home team', function () {
+    $admin = User::factory()->admin()->create();
+    [$tournament, , , $match, $home, $away] = makeResultTournament();
+
+    $this->actingAs($admin)
+        ->post(route('admin.results.no-show', [$tournament, $match]), [
+            'no_show_team_id' => $home->id,
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('status');
+
+    $result = $match->fresh()->result;
+
+    expect($result)->not->toBeNull()
+        ->and($result->home_score)->toBe(0)
+        ->and($result->away_score)->toBe(3)
+        ->and($result->no_show_team_id)->toBe($home->id)
+        ->and($result->recorded_by_user_id)->toBe($admin->id)
+        ->and($result->isNoShow())->toBeTrue();
+});
+
+test('admins can register a no-show for the away team', function () {
+    $admin = User::factory()->admin()->create();
+    [$tournament, , , $match, $home, $away] = makeResultTournament();
+
+    $this->actingAs($admin)
+        ->post(route('admin.results.no-show', [$tournament, $match]), [
+            'no_show_team_id' => $away->id,
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('status');
+
+    $result = $match->fresh()->result;
+
+    expect($result)->not->toBeNull()
+        ->and($result->home_score)->toBe(3)
+        ->and($result->away_score)->toBe(0)
+        ->and($result->no_show_team_id)->toBe($away->id);
+});
+
+test('a no-show awards the opponent a 3-0 win in the standings', function () {
+    $admin = User::factory()->admin()->create();
+    [$tournament, , $pool, $match, $home, $away] = makeResultTournament();
+
+    $this->actingAs($admin)->post(route('admin.results.no-show', [$tournament, $match]), [
+        'no_show_team_id' => $home->id,
+    ]);
+
+    $standings = app(StandingsCalculator::class)->forPool($pool);
+
+    $homeRow = $standings->firstWhere('team.id', $home->id);
+    $awayRow = $standings->firstWhere('team.id', $away->id);
+
+    expect($homeRow['played'])->toBe(1)
+        ->and($homeRow['lost'])->toBe(1)
+        ->and($homeRow['goals_for'])->toBe(0)
+        ->and($homeRow['goals_against'])->toBe(3)
+        ->and($homeRow['points'])->toBe(0)
+        ->and($awayRow['played'])->toBe(1)
+        ->and($awayRow['won'])->toBe(1)
+        ->and($awayRow['goals_for'])->toBe(3)
+        ->and($awayRow['goals_against'])->toBe(0)
+        ->and($awayRow['points'])->toBe(3);
+});
+
+test('the no-show result is shown in the schedule', function () {
+    $admin = User::factory()->admin()->create();
+    [$tournament, , , $match, $home, $away] = makeResultTournament();
+
+    $this->actingAs($admin)->post(route('admin.results.no-show', [$tournament, $match]), [
+        'no_show_team_id' => $away->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.schedule.index', $tournament))
+        ->assertOk()
+        ->assertSeeTextInOrder([$home->name, '3', '0', $away->name]);
+});
+
+test('the results page shows the registered no-show', function () {
+    $admin = User::factory()->admin()->create();
+    [$tournament, , , $match, $home] = makeResultTournament();
+
+    $this->actingAs($admin)->post(route('admin.results.no-show', [$tournament, $match]), [
+        'no_show_team_id' => $home->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.results.index', $tournament))
+        ->assertOk()
+        ->assertSee('No-show: '.$home->name)
+        ->assertSee('value="0"', false)
+        ->assertSee('value="3"', false);
+});
+
+test('a no-show team must be one of the match teams', function () {
+    $admin = User::factory()->admin()->create();
+    [$tournament, , , $match] = makeResultTournament();
+    $otherTeam = Team::factory()->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.results.no-show', [$tournament, $match]), [
+            'no_show_team_id' => $otherTeam->id,
+        ])
+        ->assertSessionHasErrors('no_show_team_id');
+
+    expect(MatchResult::count())->toBe(0);
+});
+
+test('a no-show cannot be registered for a match from another tournament', function () {
+    $admin = User::factory()->admin()->create();
+    [$tournament] = makeResultTournament();
+    [, , , $otherMatch, $otherHome] = makeResultTournament();
+
+    $this->actingAs($admin)
+        ->post(route('admin.results.no-show', [$tournament, $otherMatch]), [
+            'no_show_team_id' => $otherHome->id,
+        ])
+        ->assertNotFound();
+
+    expect(MatchResult::count())->toBe(0);
+});
+
+test('entering a score clears a previous no-show', function () {
+    $admin = User::factory()->admin()->create();
+    [$tournament, , , $match, $home] = makeResultTournament();
+
+    $this->actingAs($admin)->post(route('admin.results.no-show', [$tournament, $match]), [
+        'no_show_team_id' => $home->id,
+    ]);
+
+    $this->actingAs($admin)->post(route('admin.results.store', [$tournament, $match]), [
+        'home_score' => 2,
+        'away_score' => 2,
+    ]);
+
+    $result = $match->fresh()->result;
+
+    expect($result->home_score)->toBe(2)
+        ->and($result->away_score)->toBe(2)
+        ->and($result->no_show_team_id)->toBeNull()
+        ->and($result->isNoShow())->toBeFalse();
+});

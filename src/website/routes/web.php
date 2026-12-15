@@ -62,6 +62,7 @@ Route::middleware(['auth', 'admin'])->prefix('beheer')->name('admin.')->group(fu
 
     Route::get('/toernooien/{tournament}/uitslagen', [MatchResultController::class, 'index'])->name('results.index');
     Route::post('/toernooien/{tournament}/wedstrijden/{match}/uitslag', [MatchResultController::class, 'store'])->name('results.store');
+    Route::post('/toernooien/{tournament}/wedstrijden/{match}/no-show', [MatchResultController::class, 'storeNoShow'])->name('results.no-show');
 });
 
 require __DIR__.'/auth.php';
